@@ -1,6 +1,6 @@
 'use client'
 
-import { Github, Linkedin, Mail, ArrowRight, Download } from 'lucide-react'
+import { Github, Linkedin, Mail, Download } from 'lucide-react'
 import heroAnimation from '../animations/hero.json'
 import ControlledLottie from './components/ControlledLottie'
 import About from './components/About'
@@ -51,7 +51,6 @@ export default function App() {
             <a href="#projets" className="cta-primary">
               <span className="cta-primary-bg" />
               <span className="cta-primary-content">
-                <ArrowRight size={16} />
                 Voir mes projets
               </span>
             </a>

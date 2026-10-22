@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Phone, Mail, MapPin, Send, Github, Linkedin, ArrowRight } from 'lucide-react'
+import { Phone, Mail, MapPin, Send, Github, Linkedin } from 'lucide-react'
 import ControlledLottie from './ControlledLottie'
 import contactAnimation from '../../animations/contact.json'
 
@@ -38,24 +38,43 @@ const socials = [
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [sent, setSent] = useState(false)
+  const [successInfo, setSuccessInfo] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [fallbackMailto, setFallbackMailto] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText('donaagbenu2000@gmail.com')
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2500)
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value })
     setError('')
   }
 
-  const handleSubmit = async (e: React.MouseEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.name || !form.email || !form.message) {
       setError('Veuillez remplir tous les champs requis')
       return
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      setError('Merci d’indiquer une adresse email valide')
+      return
+    }
     
     setLoading(true)
     setError('')
+    setFallbackMailto('')
     
+    const subjectLine = form.subject ? `[Portfolio] ${form.subject} — de ${form.name}` : `[Portfolio] Message de ${form.name}`
+    const mailto = `mailto:donaagbenu2000@gmail.com?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(
+      `Nom: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
+    )}`
+
     try {
       const response = await fetch('/api/send-email', {
         method: 'POST',
@@ -66,13 +85,20 @@ export default function Contact() {
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.error || 'Erreur lors de l\'envoi')
+        if (data.fallbackMailto) {
+          setFallbackMailto(data.fallbackMailto)
+        } else {
+          setFallbackMailto(mailto)
+        }
+        throw new Error(data.error || 'Erreur lors de l’envoi')
       }
 
       setSent(true)
+      setSuccessInfo(data.message || 'Votre message a été transmis à mon email.')
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de l\'envoi du message')
+      setFallbackMailto(mailto)
+      setError(err instanceof Error ? err.message : 'Erreur lors de l’envoi du message')
     } finally {
       setLoading(false)
     }
@@ -94,12 +120,11 @@ export default function Contact() {
         <ControlledLottie animationData={contactAnimation} className="contact-lottie" label="l'animation Contact" />
 
         <h2 className="contact-title">
-          Travaillons<br />
-          <em>ensemble</em>
+          Restons<br />
+          <em>en contact</em>
         </h2>
         <p className="contact-sub">
-          Un projet en tête ? Une idée à concrétiser ? N'hésitez pas —
-          je réponds sous 24h.
+          Un projet, une question ou simplement un échange : écrivez-moi.
         </p>
       </div>
 
@@ -133,10 +158,6 @@ export default function Contact() {
                   <span className="info-label">{info.label}</span>
                   <span className="info-value">{info.value}</span>
                 </div>
-                <div className="info-arrow">
-                  <ArrowRight size={14} />
-                </div>
-                <div className="info-card-glow" style={{ background: info.accent }} />
               </a>
             ))}
           </div>
@@ -148,8 +169,8 @@ export default function Contact() {
           <div className="availability">
             <span className="avail-dot" />
             <div>
-              <p className="avail-title">Disponible maintenant</p>
-              <p className="avail-sub">Freelance & CDI · Réponse sous 24h</p>
+              <p className="avail-title">Disponible</p>
+              <p className="avail-sub">Freelance et CDI, à Lomé ou à distance</p>
             </div>
           </div>
 
@@ -186,20 +207,45 @@ export default function Contact() {
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </div>
-              <h3 className="success-title">Message envoyé !</h3>
-              <p className="success-sub">Merci pour votre message. Je vous répondrai dans les plus brefs délais.</p>
-              <button className="success-reset" onClick={() => { setSent(false); setForm({ name:'', email:'', subject:'', message:'' }) }}>
+              <h3 className="success-title">Message envoyé avec succès !</h3>
+              <p className="success-sub">
+                {successInfo || 'Merci pour votre message ! Il a bien été transmis à mon adresse email (donaagbenu2000@gmail.com). Je vous répondrai dans les plus brefs délais.'}
+              </p>
+              <button className="success-reset" onClick={() => { setSent(false); setSuccessInfo(''); setForm({ name:'', email:'', subject:'', message:'' }) }}>
                 Envoyer un autre message
               </button>
             </div>
           ) : (
-            <div className="form-fields">
+            <form className="form-fields" onSubmit={handleSubmit} noValidate>
               <h3 className="form-title">Envoyer un message</h3>
 
               {error && (
-                <div className="form-error">
-                  <span className="error-icon">⚠</span>
-                  <span>{error}</span>
+                <div className="form-error" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span className="error-icon">⚠</span>
+                    <span>{error}</span>
+                  </div>
+                  {fallbackMailto && (
+                    <a
+                      href={fallbackMailto}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '8px 14px',
+                        fontSize: '0.84rem',
+                        background: '#a8472d',
+                        color: '#ffffff',
+                        borderRadius: '6px',
+                        textDecoration: 'none',
+                        fontWeight: 600,
+                        marginTop: '4px',
+                      }}
+                    >
+                      <Mail size={15} />
+                      Envoyer directement via votre boîte mail
+                    </a>
+                  )}
                 </div>
               )}
 
@@ -257,7 +303,7 @@ export default function Contact() {
 
               {/* Submit */}
               <button
-                onClick={handleSubmit}
+                type="submit"
                 className={`btn-submit ${loading ? 'btn-loading' : ''}`}
                 disabled={loading}
               >
@@ -276,7 +322,7 @@ export default function Contact() {
                   )}
                 </span>
               </button>
-            </div>
+            </form>
           )}
         </div>
       </div>

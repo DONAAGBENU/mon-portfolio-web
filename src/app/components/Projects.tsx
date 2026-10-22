@@ -55,13 +55,14 @@ const projects: Project[] = [
   },
   {
     id: 4,
-    title: 'API RESTful',
-    description: 'API RESTful pour la gestion des utilisateurs et des ressources.',
+    title: 'Goliath Investment',
+    description: 'API RESTful pour la gestion des utilisateurs et des ressources avec plateforme d\'investissement.',
     language: 'Node.js',
     category: 'Backend',
-    demoUrl: 'https://api-docs.com',
-    githubUrl: 'https://github.com/username/api-rest',
-    image: 'https://images.pexels.com/photos/1181676/pexels-photo-1181676.jpeg?auto=compress&cs=tinysrgb&w=800',
+    demoUrl: 'https://goliathulrichinvestment.netlify.app/',
+    githubUrl: 'https://github.com/DONAAGBENU/GoliathInvestment',
+    image: '/images/goliath9.png',
+    images: ['/images/goliath9.png', '/images/goliath8.png', '/images/goliath7.png'],
     technologies: ['Node.js', 'Express', 'JWT', 'MongoDB'],
   },
   {
@@ -183,11 +184,11 @@ export default function Projects() {
         <ControlledLottie animationData={projectsAnimation} className="projects-lottie" label="l'animation Projets" />
 
         <h2 className="projects-title">
-          Ce que j'ai<br />
-          <em>construit</em>
+          Projets<br />
+          <em>récents</em>
         </h2>
         <p className="projects-sub">
-          Une sélection de réalisations concrètes — chaque projet raconte une histoire de problème résolu.
+          Quelques sites et applications sur lesquels j’ai travaillé.
         </p>
       </div>
 

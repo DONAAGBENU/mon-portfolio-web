@@ -1,6 +1,5 @@
 'use client'
 
-import { ArrowRight } from 'lucide-react'
 import ControlledLottie from './ControlledLottie'
 import aboutAnimation from '../../animations/about.json'
 
@@ -43,12 +42,12 @@ export default function About() {
  
           <ul className="identity-meta">
             {[
-              { icon: '📍', text: 'Lomé, Togo' },
-              { icon: '🎓', text: 'Licence Informatique' },
-              { icon: '💼', text: 'Open to work' },
+              { label: 'Ville', text: 'Lomé, Togo' },
+              { label: 'Formation', text: 'Licence Informatique' },
+              { label: 'Statut', text: 'Ouvert aux opportunités' },
             ].map((item) => (
               <li key={item.text} className="meta-item">
-                <span>{item.icon}</span>
+                <span className="meta-label">{item.label}</span>
                 <span>{item.text}</span>
               </li>
             ))}
@@ -64,8 +63,8 @@ export default function About() {
           <ControlledLottie animationData={aboutAnimation} className="about-lottie" label="l'animation À propos" />
 
           <h3 className="about-heading">
-            Construire le web<br />
-            <em>de demain</em>
+            Un parcours simple,<br />
+            <em>du besoin au produit</em>
           </h3>
  
           <p className="about-body">
@@ -80,13 +79,12 @@ export default function About() {
           {/* Highlights */}
           <div className="highlights-grid">
             {[
-              { icon: '⚡', title: 'Performance', desc: 'Des pages rapides et un code facile à maintenir' },
-              { icon: '🎨', title: 'Interface', desc: 'Des parcours pensés pour les besoins du projet' },
-              { icon: '🔒', title: 'Fiabilité', desc: 'Une attention portée à la qualité et aux bonnes pratiques' },
-              { icon: '🤝', title: 'Échange', desc: 'Un suivi clair à chaque étape du projet' },
+              { title: 'Performance', desc: 'Des pages rapides et un code facile à maintenir.' },
+              { title: 'Interface', desc: 'Des parcours pensés pour les besoins du projet.' },
+              { title: 'Fiabilité', desc: 'Une attention portée à la qualité et aux détails.' },
+              { title: 'Échange', desc: 'Un suivi clair à chaque étape du travail.' },
             ].map((h) => (
               <div key={h.title} className="highlight-card">
-                <span className="highlight-icon">{h.icon}</span>
                 <div>
                   <p className="highlight-title">{h.title}</p>
                   <p className="highlight-desc">{h.desc}</p>
@@ -96,8 +94,7 @@ export default function About() {
           </div>
  
           <a href="#contact" className="about-cta">
-            Travaillons ensemble
-            <ArrowRight size={16} />
+            Discuter d’un projet
           </a>
         </div>
       </div>
@@ -209,11 +206,17 @@ export default function About() {
  
         .identity-meta { list-style: none; padding: 0; margin: 0; width: 100%; }
         .meta-item {
-          display: flex; align-items: center; gap: 10px;
-          padding: 8px 0; font-size: 0.85rem; color: rgba(255,255,255,0.55);
+          display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          padding: 10px 0; font-size: 0.85rem; color: rgba(255,255,255,0.55);
           border-bottom: 1px solid rgba(255,255,255,0.04);
         }
         .meta-item:last-child { border-bottom: none; }
+        .meta-label {
+          font-size: 0.72rem;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #a8472d;
+        }
  
         .identity-divider { width: 100%; height: 1px; background: rgba(255,255,255,0.06); margin: 1.5rem 0; }
  
@@ -261,35 +264,32 @@ export default function About() {
         .highlight-card {
           display: flex; align-items: flex-start; gap: 14px;
           padding: 18px;
-          border-radius: 14px;
+          border-radius: 8px;
           border: 1px solid rgba(255,255,255,0.05);
           background: rgba(255,255,255,0.02);
-          transition: background 0.3s, border-color 0.3s, transform 0.3s;
+          transition: background 0.3s, border-color 0.3s;
         }
         .highlight-card:hover {
-          background: rgba(124,107,255,0.07);
-          border-color: rgba(124,107,255,0.2);
-          transform: translateY(-4px);
+          background: rgba(168, 71, 45, 0.06);
+          border-color: rgba(168, 71, 45, 0.18);
         }
-        .highlight-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
         .highlight-title { font-weight: 600; font-size: 0.9rem; color: #fff; margin: 0 0 4px; }
         .highlight-desc { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin: 0; line-height: 1.5; }
  
         .about-cta {
           display: inline-flex; align-items: center; gap: 10px;
           padding: 14px 28px;
-          border-radius: 12px;
-          background: linear-gradient(135deg, rgba(124,107,255,0.2), rgba(0,212,255,0.1));
-          border: 1px solid rgba(124,107,255,0.3);
-          color: #b8aaff; text-decoration: none;
+          border-radius: 8px;
+          background: #f0e8e2;
+          border: 1px solid #d5b5a9;
+          color: #813a28; text-decoration: none;
           font-weight: 600; font-size: 0.9rem;
-          transition: background 0.3s, border-color 0.3s, color 0.3s, transform 0.3s;
+          transition: background 0.3s, border-color 0.3s, color 0.3s;
         }
         .about-cta:hover {
-          background: linear-gradient(135deg, rgba(124,107,255,0.35), rgba(0,212,255,0.2));
-          border-color: rgba(124,107,255,0.5);
-          color: #fff;
-          transform: translateX(4px);
+          background: #e8d8cf;
+          border-color: #c9a090;
+          color: #5e2a1d;
         }
 
         @media (max-width: 768px) {
