@@ -2,8 +2,6 @@
 
 import { useState } from 'react'
 import { Phone, Mail, MapPin, Send, Github, Linkedin } from 'lucide-react'
-import ControlledLottie from './ControlledLottie'
-import contactAnimation from '../../animations/contact.json'
 
 const infos = [
   {
@@ -34,6 +32,10 @@ const socials = [
   { icon: <Linkedin size={18} />, label: 'LinkedIn', href: 'https://www.linkedin.com/in/dona-agbenu-406a10280' },
   { icon: <Mail size={18} />, label: 'Email', href: 'mailto:donaagbenu2000@gmail.com' },
 ]
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
 
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
@@ -69,12 +71,8 @@ export default function Contact() {
     setLoading(true)
     setError('')
     setFallbackMailto('')
-    
-    const subjectLine = form.subject ? `[Portfolio] ${form.subject} — de ${form.name}` : `[Portfolio] Message de ${form.name}`
-    const mailto = `mailto:donaagbenu2000@gmail.com?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(
-      `Nom: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
-    )}`
 
+    let serverFallbackMailto = ''
     try {
       const response = await fetch('/api/send-email', {
         method: 'POST',
@@ -82,22 +80,99 @@ export default function Contact() {
         body: JSON.stringify(form),
       })
 
-      const data = await response.json()
+      const payload: unknown = await response.json().catch(() => null)
+      const data = isRecord(payload) ? payload : {}
+
+      if (!response.ok && data.retryWithBrowser === true) {
+        serverFallbackMailto =
+          typeof data.fallbackMailto === 'string' ? data.fallbackMailto : ''
+
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 15000)
+
+        try {
+          const fallbackResponse = await fetch(
+            'https://formsubmit.co/ajax/donaagbenu2000@gmail.com',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify({
+                name: form.name,
+                email: form.email,
+                _replyto: form.email,
+                _subject: form.subject
+                  ? `[Portfolio] ${form.subject} — de ${form.name}`
+                  : `[Portfolio] Nouveau message de ${form.name}`,
+                message: `Nouveau message depuis le portfolio :\n\nNom : ${form.name}\nEmail : ${form.email}\nSujet : ${form.subject || 'Non spécifié'}\n\nMessage :\n${form.message}`,
+              }),
+              signal: controller.signal,
+            }
+          )
+          const fallbackPayload: unknown = await fallbackResponse.json().catch(() => null)
+          const fallbackData = isRecord(fallbackPayload) ? fallbackPayload : {}
+          const providerMessage =
+            typeof fallbackData.message === 'string' ? fallbackData.message : ''
+          const fallbackSucceeded =
+            fallbackResponse.ok &&
+            (fallbackData.success === true || fallbackData.success === 'true')
+
+          if (!fallbackSucceeded) {
+            if (/(activat|confirm|verif)/i.test(providerMessage)) {
+              throw new Error(
+                'FormSubmit demande une activation : consultez donaagbenu2000@gmail.com et confirmez son email avant le prochain envoi.'
+              )
+            }
+            throw new Error(
+              providerMessage || 'Le service email a refusé le message.'
+            )
+          }
+
+          setSent(true)
+          setSuccessInfo('Votre message a été accepté par le service email.')
+          setForm({ name: '', email: '', subject: '', message: '' })
+          return
+        } catch (fallbackError) {
+          if (fallbackError instanceof Error && fallbackError.name === 'AbortError') {
+            throw new Error(
+              'Le service email ne répond pas depuis votre réseau. Vérifiez votre connexion ou utilisez le lien email direct.'
+            )
+          }
+          throw fallbackError
+        } finally {
+          clearTimeout(timeoutId)
+        }
+      }
 
       if (!response.ok) {
-        if (data.fallbackMailto) {
-          setFallbackMailto(data.fallbackMailto)
-        } else {
-          setFallbackMailto(mailto)
+        if (typeof data.fallbackMailto === 'string') {
+          serverFallbackMailto = data.fallbackMailto
         }
-        throw new Error(data.error || 'Erreur lors de l’envoi')
+        throw new Error(
+          typeof data.error === 'string' ? data.error : 'Erreur lors de l’envoi'
+        )
       }
 
       setSent(true)
-      setSuccessInfo(data.message || 'Votre message a été transmis à mon email.')
+      setSuccessInfo(
+        typeof data.message === 'string'
+          ? data.message
+          : 'Votre message a été transmis à mon email.'
+      )
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
-      setFallbackMailto(mailto)
+      if (serverFallbackMailto) {
+        setFallbackMailto(serverFallbackMailto)
+      } else {
+        const subjectLine = form.subject
+          ? `[Portfolio] ${form.subject} — de ${form.name}`
+          : `[Portfolio] Message de ${form.name}`
+        setFallbackMailto(`mailto:donaagbenu2000@gmail.com?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(
+          `Nom: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
+        )}`)
+      }
       setError(err instanceof Error ? err.message : 'Erreur lors de l’envoi du message')
     } finally {
       setLoading(false)
@@ -116,9 +191,6 @@ export default function Contact() {
 
       {/* ── Header ── */}
       <div className="contact-header">
-        {/* Lottie Animation */}
-        <ControlledLottie animationData={contactAnimation} className="contact-lottie" label="l'animation Contact" />
-
         <h2 className="contact-title">
           Restons<br />
           <em>en contact</em>
@@ -310,10 +382,7 @@ export default function Contact() {
                 <span className="btn-submit-bg" />
                 <span className="btn-submit-content">
                   {loading ? (
-                    <>
-                      <span className="spinner" />
-                      Envoi en cours…
-                    </>
+                    'Envoi en cours…'
                   ) : (
                     <>
                       <Send size={17} />
@@ -357,11 +426,6 @@ export default function Contact() {
 
         /* Header */
         .contact-header { text-align: center; margin-bottom: 4rem; }
-        .contact-lottie {
-          width: 250px;
-          height: 250px;
-          margin: 0 auto 2rem;
-        }
         .contact-title {
           font-family: 'Syne', sans-serif;
           font-size: clamp(2.2rem, 5vw, 3.5rem);
@@ -593,16 +657,6 @@ export default function Contact() {
           position: relative; z-index: 1;
           display: flex; align-items: center; justify-content: center; gap: 10px;
         }
-
-        /* Spinner */
-        .spinner {
-          width: 16px; height: 16px;
-          border-radius: 50%;
-          border: 2px solid rgba(255,255,255,0.3);
-          border-top-color: #fff;
-          animation: spin 0.7s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
 
         /* Success state */
         .success-state {

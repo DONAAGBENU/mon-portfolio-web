@@ -140,13 +140,6 @@ export default function App() {
           <span className="stat-label">Projets livrés</span>
         </div>
 
-        {/* Scroll indicator */}
-        <div className="scroll-indicator">
-          <div className="scroll-mouse">
-            <div className="scroll-wheel" />
-          </div>
-          <span>Défiler</span>
-        </div>
       </section>
 
       {/* ── Sections ── */}
@@ -373,31 +366,6 @@ export default function App() {
         }
         .stat-label { font-size: 0.75rem; color: var(--c-muted); }
 
-        /* Scroll */
-        .scroll-indicator {
-          position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
-          display: flex; flex-direction: column; align-items: center; gap: 8px;
-          color: var(--c-muted); font-size: 0.7rem; letter-spacing: 0.15em;
-          text-transform: uppercase;
-          animation: scrollFade 2s 1.5s ease both;
-        }
-        @keyframes scrollFade { from { opacity:0; } to { opacity:1; } }
-        .scroll-mouse {
-          width: 22px; height: 36px;
-          border: 1.5px solid rgba(255,255,255,0.2);
-          border-radius: 20px;
-          display: flex; justify-content: center; padding-top: 6px;
-        }
-        .scroll-wheel {
-          width: 3px; height: 7px;
-          background: rgba(255,255,255,0.4);
-          border-radius: 4px;
-          animation: scrollWheel 1.8s ease infinite;
-        }
-        @keyframes scrollWheel {
-          0%   { transform: translateY(0); opacity: 1; }
-          100% { transform: translateY(12px); opacity: 0; }
-        }
       `}</style>
     </main>
   )

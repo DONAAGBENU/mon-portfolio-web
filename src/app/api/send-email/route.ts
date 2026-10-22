@@ -17,21 +17,17 @@ function escapeHtml(value: string) {
     .replace(/'/g, '&#39;')
 }
 
+function createMailto(to: string, subject: string, name: string, email: string, message: string) {
+  return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    `Nom: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+  )}`
+}
+
 export async function POST(request: NextRequest) {
   try {
     const rawApiKey = (process.env.RESEND_API_KEY || '').trim()
-    const hasResendKey =
-      rawApiKey.length > 0 &&
-      rawApiKey !== 'your_resend_api_key_here' &&
-      rawApiKey.startsWith('re_')
-
     const to = process.env.CONTACT_EMAIL || 'donaagbenu2000@gmail.com'
-    
-    // Default to onboarding@resend.dev if unconfigured or pointing to example.com
-    let from = process.env.CONTACT_FROM || 'Portfolio Donatien <onboarding@resend.dev>'
-    if (from.includes('example.com')) {
-      from = 'Portfolio Donatien <onboarding@resend.dev>'
-    }
+    const from = process.env.CONTACT_FROM?.trim() || 'Portfolio Donatien <onboarding@resend.dev>'
 
     const body = await request.json()
     const name = asText(body.name, 120)
@@ -54,10 +50,23 @@ export async function POST(request: NextRequest) {
     }
 
     const emailSubject = subject
-      ? `[Portfolio] ${subject} — de ${name}`
-      : `[Portfolio] Nouveau message de ${name}`
+      ? `[Portfolio] ${subject.replace(/[\r\n]+/g, ' ')} — de ${name.replace(/[\r\n]+/g, ' ')}`
+      : `[Portfolio] Nouveau message de ${name.replace(/[\r\n]+/g, ' ')}`
+    const mailto = createMailto(to, emailSubject, name, email, message)
 
-    // 1. Try Resend if a valid API key is present
+    if (!EMAIL_RE.test(to)) {
+      console.error('Email delivery is not configured: CONTACT_EMAIL is invalid.')
+      return NextResponse.json(
+        { error: 'La réception des messages est mal configurée. Merci de me contacter directement par email.', fallbackMailto: mailto },
+        { status: 503 }
+      )
+    }
+
+    const hasResendKey =
+      rawApiKey.startsWith('re_') &&
+      rawApiKey !== 'your_resend_api_key_here' &&
+      !/^re_x+$/i.test(rawApiKey)
+
     if (hasResendKey) {
       try {
         const resend = new Resend(rawApiKey)
@@ -106,76 +115,25 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({
             success: true,
             provider: 'resend',
-            message: 'Votre message a été envoyé avec succès à Donatien AGBENU !',
+            message: 'Votre message a été accepté par le service email et envoyé à Donatien AGBENU.',
           })
         }
 
-        console.warn('Resend error, attempting fallback to FormSubmit:', result.error)
-      } catch (resendErr) {
-        console.warn('Resend exception, attempting fallback:', resendErr)
+        console.error('Resend email delivery failed; requesting browser fallback:', result.error)
+      } catch (error) {
+        console.error('Resend request failed; requesting browser fallback:', error)
       }
+    } else {
+      console.warn('Resend API key missing or placeholder; requesting browser fallback.')
     }
-
-    // 2. Direct fallback to FormSubmit (works with zero API key directly to donaagbenu2000@gmail.com)
-    try {
-      const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 9000)
-
-      const formSubmitUrl = `https://formsubmit.co/ajax/${encodeURIComponent(to)}`
-      const fallbackResp = await fetch(formSubmitUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Referer': request.nextUrl.origin || 'http://localhost:3000',
-          'Origin': request.nextUrl.origin || 'http://localhost:3000',
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          _replyto: email,
-          _subject: emailSubject,
-          message: `Nouveau message depuis le portfolio:\n\nNom: ${name}\nEmail: ${email}\nSujet: ${subject || 'Non spécifié'}\n\nMessage:\n${message}`,
-        }),
-        signal: controller.signal,
-      })
-
-      clearTimeout(timeoutId)
-      const fallbackData = await fallbackResp.json().catch(() => ({}))
-
-      if (fallbackResp.ok && (fallbackData.success === 'true' || fallbackData.success === true)) {
-        return NextResponse.json({
-          success: true,
-          provider: 'formsubmit',
-          message: 'Votre message a bien été transmis à Donatien AGBENU !',
-        })
-      }
-
-      // If FormSubmit asks for activation:
-      if (typeof fallbackData.message === 'string' && fallbackData.message.toLowerCase().includes('activation')) {
-        return NextResponse.json({
-          success: true,
-          provider: 'formsubmit-pending',
-          message: 'Message transmis ! Un email de confirmation a été envoyé à Donatien pour valider la boîte de réception.',
-        })
-      }
-    } catch (fallbackErr) {
-      console.error('Fallback error:', fallbackErr)
-    }
-
-    // 3. Fallback info for frontend if direct network delivery failed
-    const mailtoLink = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(
-      emailSubject
-    )}&body=${encodeURIComponent(
-      `Nom: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-    )}`
 
     return NextResponse.json(
       {
-        error: 'Impossible d’expédier le message automatiquement pour l’instant.',
-        fallbackMailto: mailtoLink,
+        error: 'La configuration email automatique est indisponible. Tentative d’envoi direct depuis votre navigateur…',
+        retryWithBrowser: true,
+        fallbackMailto: mailto,
       },
-      { status: 502 }
+      { status: 503 }
     )
   } catch (error) {
     console.error('API send-email error:', error)

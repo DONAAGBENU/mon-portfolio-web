@@ -1,8 +1,6 @@
 'use client'
 
 import { Github, Linkedin, Mail, Download } from 'lucide-react'
-import heroAnimation from '../animations/hero.json'
-import ControlledLottie from './components/ControlledLottie'
 import About from './components/About'
 import Skills from './components/Skills'
 import Projects from './components/Projects'
@@ -83,15 +81,6 @@ export default function App() {
 
         <div className="hero-visual" aria-label="Portrait de Donatien AGBENU">
           <img src="/images/dona.jpeg" alt="Donatien AGBENU" className="hero-photo" />
-          <ControlledLottie animationData={heroAnimation} className="hero-lottie" label="l'animation d'accueil" />
-        </div>
- 
-        {/* Scroll indicator */}
-        <div className="scroll-indicator">
-          <div className="scroll-mouse">
-            <div className="scroll-wheel" />
-          </div>
-          <span>Défiler</span>
         </div>
       </section>
  
@@ -123,15 +112,6 @@ export default function App() {
           margin: 0 auto;
           overflow: hidden;
           padding: 112px 2rem 72px;
-        }
-        .hero-lottie {
-          position: absolute;
-          right: -28px;
-          bottom: -28px;
-          width: 150px;
-          height: 150px;
-          z-index: 2;
-          pointer-events: none;
         }
         .hero-visual {
           position: relative;
@@ -315,38 +295,11 @@ export default function App() {
           transform: translateY(-3px);
         }
  
-        /* Scroll */
-        .scroll-indicator {
-          position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
-          display: flex; flex-direction: column; align-items: center; gap: 8px;
-          color: var(--c-muted); font-size: 0.7rem; letter-spacing: 0.15em;
-          text-transform: uppercase;
-          animation: scrollFade 2s 1.5s ease both;
-        }
-        @keyframes scrollFade { from { opacity:0; } to { opacity:1; } }
-        .scroll-mouse {
-          width: 22px; height: 36px;
-          border: 1.5px solid rgba(255,255,255,0.2);
-          border-radius: 20px;
-          display: flex; justify-content: center; padding-top: 6px;
-        }
-        .scroll-wheel {
-          width: 3px; height: 7px;
-          background: rgba(255,255,255,0.4);
-          border-radius: 4px;
-          animation: scrollWheel 1.8s ease infinite;
-        }
-        @keyframes scrollWheel {
-          0%   { transform: translateY(0); opacity: 1; }
-          100% { transform: translateY(12px); opacity: 0; }
-        }
         @media (max-width: 820px) {
           .hero-section { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 132px 1.5rem 4rem; }
           .hero-content { align-items: center; text-align: center; margin: 0 auto; }
           .hero-ctas { justify-content: center; }
           .hero-visual { width: min(72vw, 340px); grid-row: 1; }
-          .hero-lottie { width: 112px; height: 112px; }
-          .scroll-indicator { display: none; }
         }
 
         @media (max-width: 480px) {

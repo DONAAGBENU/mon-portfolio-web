@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { ExternalLink, Github, ChevronLeft, ChevronRight } from 'lucide-react'
-import ControlledLottie from './ControlledLottie'
-import projectsAnimation from '../../animations/projects.json'
 
 interface Project {
   id: number
@@ -161,10 +159,8 @@ function ImageSlider({ images, title }: { images: string[], title: string }) {
 export default function Projects() {
   const [active, setActive] = useState('Tous')
   const [visible, setVisible] = useState(projects)
-  const [animKey, setAnimKey] = useState(0)
 
   useEffect(() => {
-    setAnimKey((k) => k + 1)
     setVisible(active === 'Tous' ? projects : projects.filter((p) => p.category === active))
   }, [active])
 
@@ -180,9 +176,6 @@ export default function Projects() {
 
       {/* Header */}
       <div className="projects-header">
-        {/* Lottie Animation */}
-        <ControlledLottie animationData={projectsAnimation} className="projects-lottie" label="l'animation Projets" />
-
         <h2 className="projects-title">
           Projets<br />
           <em>récents</em>
@@ -207,14 +200,13 @@ export default function Projects() {
       </div>
 
       {/* Grid */}
-      <div className="projects-grid" key={animKey}>
-        {visible.map((p, i) => {
+      <div className="projects-grid">
+        {visible.map((p) => {
           const lc = langColor[p.language] || '#7c6bff'
           return (
             <article
               key={p.id}
               className="project-card"
-              style={{ animationDelay: `${i * 80}ms` }}
             >
               {/* Image */}
               <div className="card-image-wrap">
@@ -316,11 +308,6 @@ export default function Projects() {
 
         /* ── Header ── */
         .projects-header { text-align: center; margin-bottom: 3.5rem; }
-        .projects-lottie {
-          width: 200px;
-          height: 200px;
-          margin: 0 auto 2rem;
-        }
         .projects-title {
           font-family: 'Syne', sans-serif;
           font-size: clamp(2.2rem, 5vw, 3.5rem);
@@ -619,7 +606,6 @@ export default function Projects() {
 
         @media (max-width: 480px) {
           .projects-section { padding: 3rem 1rem; }
-          .projects-lottie { width: 160px; height: 160px; }
           .project-card { border-radius: 8px; }
           .card-body { padding: 1.2rem; }
           .card-actions { gap: 8px; }

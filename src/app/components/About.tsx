@@ -1,8 +1,5 @@
 'use client'
 
-import ControlledLottie from './ControlledLottie'
-import aboutAnimation from '../../animations/about.json'
-
 export default function About() {
   return (
     <section id="apropos" className="about-section">
@@ -59,9 +56,6 @@ export default function About() {
  
         {/* ── Right: Text content ── */}
         <div className="about-text">
-          {/* Lottie Animation */}
-          <ControlledLottie animationData={aboutAnimation} className="about-lottie" label="l'animation À propos" />
-
           <h3 className="about-heading">
             Un parcours simple,<br />
             <em>du besoin au produit</em>
@@ -230,12 +224,6 @@ export default function About() {
         .mini-stat-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
  
         /* Text content */
-        .about-lottie {
-          width: 100%;
-          max-width: 400px;
-          height: 300px;
-          margin: 0 auto 2rem;
-        }
         .about-heading {
           font-family: 'Syne', sans-serif;
           font-size: clamp(2rem, 4vw, 3rem);
@@ -297,7 +285,6 @@ export default function About() {
           .section-label { gap: 10px; margin-bottom: 2.5rem; letter-spacing: 0.18em; }
           .about-grid { gap: 2rem; }
           .identity-card { position: static; padding: 1.75rem; }
-          .about-lottie { height: 220px; }
         }
 
         @media (max-width: 480px) {
@@ -305,7 +292,6 @@ export default function About() {
           .identity-card { padding: 1.4rem; }
           .mini-stats { gap: 6px; }
           .mini-stat-label { font-size: 0.62rem; }
-          .about-lottie { height: 180px; }
           .highlight-card { padding: 15px; }
         }
       `}</style>
