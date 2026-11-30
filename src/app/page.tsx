@@ -56,7 +56,7 @@ export default function App() {
               Me contacter
             </a>
             <a
-              href="/CV_2026-09-14_DONATIEN%20KOSSI_AGBENU.pdf"
+              href="/CV Donatien Kossi Agbenu.pdf"
               download="CV-Donatien-Agbenu.pdf"
               className="cta-ghost cta-download"
             >

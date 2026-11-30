@@ -60,7 +60,7 @@ const projects: Project[] = [
     demoUrl: 'https://goliathulrichinvestment.netlify.app/',
     githubUrl: 'https://github.com/DONAAGBENU/GoliathInvestment',
     image: '/images/goliath9.png',
-    images: ['/images/goliath9.png', '/images/goliath8.png', '/images/goliath7.png'],
+    images: ['/images/goliath9.png', '/images/goliath8.png', '/images/goliat7.png'],
     technologies: ['Node.js', 'Express', 'JWT', 'MongoDB'],
   },
   {
@@ -86,6 +86,30 @@ const projects: Project[] = [
     images: ['/images/florence (1).png', '/images/florence (2).png', '/images/florence (3).png', '/images/florence (4).png'],
     technologies: ['Next.js', 'TypeScript', 'Node.js', 'Supabase'],
   },
+  {
+    id: 7,
+    title: 'Vanessa Apps',
+    description: 'Site e-commerce de cosmétiques et lingerie avec interface moderne et paiement intégrée.',
+    language: 'React',
+    category: 'Web',
+    demoUrl: 'https://vanessaapps.netlify.app/',
+    githubUrl: 'https://github.com/DONAAGBENU/lady-secret',
+    image: '/images/van1.png',
+    images: ['/images/van1.png', '/images/van2.png', '/images/van3.png'],
+    technologies: ['React', 'C#', 'Next.js', 'Stripe'],
+  },
+  {
+    id: 8,
+    title: 'Kevin Dona',
+    description: 'Plateforme e-commerce complète avec catalogue produits et gestion des commandes.',
+    language: 'React',
+    category: 'Web',
+    demoUrl: 'https://kevinedona.netlify.app/',
+    githubUrl: 'https://github.com/DONAAGBENU/KD',
+    image: '/images/KD1.png',
+    images: ['/images/KD1.png', '/images/KD2.png', '/images/KD3.png', '/images/KD4.png', '/images/KD5.png', '/images/KD6.png', '/images/KD7.png', '/images/KD8.png'],
+    technologies: ['React', 'C#', 'Next.js', 'MongoDB'],
+  },
 ]
 
 const categories = ['Tous', 'Web', 'Mobile', 'Backend']
@@ -101,6 +125,7 @@ const langColor: Record<string, string> = {
   Python: '#4cc9f0',
   PHP: '#7c6bff',
   Dart: '#54c5f8',
+  'C#': '#9b4f96',
 }
 
 /* ── Image Slider Component ── */
